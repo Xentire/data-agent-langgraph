@@ -46,7 +46,7 @@
   "devDependencies": {
     "@types/dompurify": "^3.2.0",
     "@types/markdown-it": "^14.1.2",
-    "@types/markdown-it-container": "^4.0.0",
+    "@types/markdown-it-container": "^4.0.1",
     "crypto": "^1.0.1",
     "globby": "^16.1.0",
     "ts-morph": "^27.0.2",
