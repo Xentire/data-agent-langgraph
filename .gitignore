@@ -1,0 +1,128 @@
+# Java / Maven
+target/
+.flattened-pom.xml
+*.hprof
+.mvn/wrapper/maven-wrapper.jar
+
+### IntelliJ IDEA ###
+**/.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### .env 密钥文件（核心！）###
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.local
+scripts/dev/local.env
+scripts/dev/local.env.*
+
+# node_modules & 前端产物
+**/node_modules
+**/dist/
+**/build/
+**/.nuxt/
+**/.next/
+
+# windows os
+/extensions/
+/h2-data/
+
+# checkstyle report
+**/checkstyle-report.xml
+**/logs/*
+*.log
+
+# SpecStory
+.specstory/
+.specstory/.what-is-this.md
+.specstory/history/*
+
+# MCP / Cursor
+modified_mcp_config.json
+.cursorindexingignore
+.idea/LocalCodeIndex/
+
+# 业务数据、向量库、上传文件
+uploads/*
+/vectorstore/
+/data-agent-management/vectorstore/
+.java-version
+
+# 第三方源码包
+spring-ai-alibaba-1.1.0.0/
+.gstack/
+.codegraph/
+
+# IDE 本地运行配置（含数据库密码）
+.run/
+agent-service/.run/
+
+# Python Agent
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# 大模型权重
+*.bin
+*.gguf
+*.safetensors
+*.pt
+*.pth
+
+# Ollama
+.ollama/
+
+# 本地数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 临时备份
+*.bak
+*.backup
+*.tmp
+*.temp
+
+# 本地 AI 助手工作区（含会话记忆与临时脚本，可能夹带本机路径/口令）
+.workbuddy/
+.claude/
+.cursor/
+
+# 包管理器缓存
+.pnpm-store/
+.npm/
+yarn-error.log
+
+# 发布前自检产物
+prepub-report.txt
+
+# 前端 AI 上下文生成缓存（每次 pnpm gen:ctx 都会重写，不入库）
+data-agent-frontend-nuxt/.scripts/ai-gen-cache.json

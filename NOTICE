@@ -1,0 +1,74 @@
+DataAgent (data-agent-langgraph)
+Copyright 2026 xentire
+
+This product is a derivative work based on Spring AI Alibaba DataAgent.
+
+    Original project : https://github.com/spring-ai-alibaba/DataAgent
+    Upstream home    : https://github.com/alibaba/spring-ai-alibaba
+    Copyright 2024-2026 the original author or authors.
+    Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The upstream project and this derivative are both distributed under the
+Apache License, Version 2.0. The full license text is in the LICENSE file at
+the root of this repository and is NOT modified by this project.
+
+--------------------------------------------------------------------------------
+Third-party components
+--------------------------------------------------------------------------------
+
+spring-ai-alibaba-graph-core (a transitive dependency of this project)
+    Contains files originally from langgraph4j:
+        https://github.com/bsorrentino/langgraph4j
+        MIT License, Copyright (c) 2024 bsorrentino
+    The MIT permission notice is reproduced in full at the end of the LICENSE
+    file. It must be retained in any redistribution.
+
+community/openmanus (some files under the 'tool' package)
+    Contains files originally from ali-langengine:
+        https://github.com/AIDC-AI/ali-langengine
+        Apache License, Version 2.0
+
+Frontend runtime dependencies (Nuxt, Vue, Vuetify, Pinia, ECharts,
+markdown-it, highlight.js, ...) are consumed as unmodified npm packages and
+keep their own licenses, listed in data-agent-frontend-nuxt/package.json and
+the lockfile.
+
+--------------------------------------------------------------------------------
+Scope of modification (Apache License 2.0, Section 4(b))
+--------------------------------------------------------------------------------
+
+This derivative rewrites the decision layer of the upstream application. The
+parts newly written or substantially rewritten by the author of this
+derivative are:
+
+  * agent-service/                     new standalone FastAPI + LangGraph service
+                                       (intent, evidence, planning, HITL, SQL and
+                                       Python code execution, reporting)
+  * data-agent-management/**/agentruntime/
+                                       new Java gateway package (RemoteAgentRuntime,
+                                       SseProtocolAdapter, capability API, HMAC
+                                       internal auth, reverse LLM capability)
+  * data-agent-frontend-nuxt/          Nuxt 4 / Vuetify 3 rewrite of the upstream
+                                       Nuxt 3 pages and components
+  * deploy/, scripts/dev/              deployment and local start-up tooling
+  * docs/refactor/                     design documents for the refactor
+  * NOTICE, docs/ATTRIBUTION.md        licensing and attribution metadata
+
+Files that are reused from upstream without substantive change keep their
+original copyright and license headers untouched. Files modified by this
+derivative carry an in-file notice:
+
+    // Modified by xentire, 2026-11: <what changed>          (Java / TS)
+    #  Modified by xentire, 2026-11: <what changed>          (Python)
+
+A per-directory breakdown of upstream vs. new code is maintained in
+docs/ATTRIBUTION.md.
+
+--------------------------------------------------------------------------------
+Trademarks
+--------------------------------------------------------------------------------
+
+"Spring AI Alibaba", "Alibaba" and "Spring" are trademarks of their respective
+owners. They are used in this repository only to describe the origin of the
+code (nominative fair use). This derivative is not endorsed by, sponsored by, or
+affiliated with Alibaba or the Spring AI Alibaba team.
