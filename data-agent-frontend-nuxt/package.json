@@ -47,7 +47,7 @@
     "@types/markdown-it": "^14.1.2",
     "@types/markdown-it-container": "^4.0.0",
     "crypto": "^1.0.1",
-    "globby": "^16.1.0",
+    "globby": "^16.2.4",
     "ts-morph": "^27.0.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7",
