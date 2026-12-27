@@ -1,0 +1,72 @@
+# 在原有 docker-compose 之上叠加 Agent 服务与 Redis(Stack)。
+#
+#   cd docker-file
+#   docker compose -f docker-compose.yml -f ../deploy/docker-compose.agent.yml up -d
+#
+# 单独一个文件的原因：Agent 服务是一个独立部署单元（独立扩缩容、独立回滚），
+# 但它需要一份 Redis 和一组注入到 backend 的地址配置，放在主 compose 里会互相牵扯。
+
+services:
+  # LangGraph checkpoint 需要 RedisJSON + RediSearch，必须是 redis-stack，
+  # 用官方 redis:7 启动会直接报 unknown command 'JSON.SET'
+  redis-agent:
+    image: redis/redis-stack-server:7.4.0-v1
+    container_name: data-agent-redis
+    environment:
+      - REDIS_ARGS=--appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-agent-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  agent-service:
+    build:
+      context: ../agent-service
+      dockerfile: Dockerfile
+    container_name: data-agent-agent-service
+    environment:
+      - AGENT_ENV=prod
+      - AGENT_CHECKPOINT_BACKEND=redis
+      - AGENT_REDIS_URL=redis://redis-agent:6379/0
+      - AGENT_GATEWAY_BASE_URL=http://backend:8065
+      - AGENT_GATEWAY_SERVICE_TOKEN=${AGENT_SERVICE_TOKEN:-dev-service-token}
+      - AGENT_GATEWAY_HMAC_SECRET=${AGENT_HMAC_SECRET:-dev-hmac-secret}
+      - AGENT_HEARTBEAT_SECONDS=15
+      - AGENT_MAX_CONCURRENT_RUNS=64
+      # 兜底模型：仅当网关能力 API 未下发模型配置时使用
+      - AGENT_FALLBACK_API_KEY=${AI_DASHSCOPE_API_KEY:-}
+    ports:
+      - "8090:8090"
+    depends_on:
+      redis-agent:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/healthz',timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # backend 只需要知道"Agent 在哪、怎么互相验签"。
+  # 没有 enabled/mode/percent 之类的开关：Java 侧已经没有第二套 Agent 实现，
+  # 开关只会在误配时把服务变成不可用。
+  backend:
+    environment:
+      - AGENT_RUNTIME_BASE_URL=http://agent-service:8090
+      - AGENT_RUNTIME_SERVICE_TOKEN=${AGENT_SERVICE_TOKEN:-dev-service-token}
+      - AGENT_RUNTIME_HMAC_SECRET=${AGENT_HMAC_SECRET:-dev-hmac-secret}
+      - AGENT_RUNTIME_IDLE_TIMEOUT=45s
+      - AGENT_CAPABILITY_MASK_COLUMNS=${AGENT_CAPABILITY_MASK_COLUMNS:-}
+
+volumes:
+  redis-agent-data:

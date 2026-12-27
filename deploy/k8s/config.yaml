@@ -1,0 +1,56 @@
+# Agent 服务的非敏感配置。
+# 敏感项（HMAC / 服务令牌 / 模型 key）走 agent-service-secret，不要放这里。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-service-config
+data:
+  AGENT_ENV: "prod"
+  AGENT_PORT: "8090"
+  AGENT_LOG_LEVEL: "INFO"
+  AGENT_MAX_CONCURRENT_RUNS: "64"
+
+  AGENT_GATEWAY_BASE_URL: "http://data-agent-backend:8065"
+  AGENT_GATEWAY_TIMEOUT_MS: "30000"
+
+  AGENT_CHECKPOINT_BACKEND: "redis"
+  AGENT_REDIS_URL: "redis://redis-agent:6379/0"
+  AGENT_CHECKPOINT_TTL_SECONDS: "86400"
+
+  AGENT_MAX_PLAN_REPAIR: "3"
+  AGENT_MAX_SQL_RETRY: "3"
+  AGENT_MAX_PYTHON_RETRY: "5"
+  AGENT_HEARTBEAT_SECONDS: "15"
+  AGENT_RUN_TIMEOUT_SECONDS: "600"
+---
+# 网关侧的连接配置。
+#
+# 这里没有"开关"和"灰度比例"：Java 侧只剩一条链路（Agent 服务），
+# 保留 gray-percent 只会制造"配了但没生效"的误解。
+# 需要回滚时回滚 agent-service 的镜像版本，而不是把流量切到不存在的第二个实现。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: data-agent-runtime-config
+data:
+  application-agent-runtime.yml: |
+    agent:
+      runtime:
+        base-url: http://agent-service:8090
+        connect-timeout: 3s
+        idle-timeout: 45s
+        run-timeout: 30m
+      capability:
+        # 逗号分隔：结果集里这些列在返回前会被脱敏
+        mask-columns: ""
+---
+# ⚠️ 只写 key 名，值由 External Secrets / Vault 注入
+apiVersion: v1
+kind: Secret
+metadata:
+  name: agent-service-secret
+type: Opaque
+stringData:
+  AGENT_GATEWAY_SERVICE_TOKEN: "REPLACE_ME"
+  AGENT_GATEWAY_HMAC_SECRET: "REPLACE_ME"
+  AGENT_FALLBACK_API_KEY: ""

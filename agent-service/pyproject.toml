@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataagent-agent-service"
+version = "0.1.0"
+description = "DataAgent 决策层：FastAPI + LangGraph（StateGraph / RedisCheckpointer / HITL / Plan-and-Execute）"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "xentire" }]
+readme = "README.md"
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+]
+
+[project.urls]
+Homepage = "https://github.com/xentire/data-agent-langgraph"
+Repository = "https://github.com/xentire/data-agent-langgraph"
+Upstream = "https://github.com/spring-ai-alibaba/DataAgent"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "httpx>=0.27",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    # 编排内核
+    "langgraph>=0.2.60",
+    "langgraph-checkpoint>=2.0.9",
+    # checkpoint 持久化（依赖 redis-stack 的 RedisJSON + RediSearch）
+    "langgraph-checkpoint-redis>=0.0.2",
+    # 模型：走 OpenAI 兼容协议，与 Java 侧 model_config 对齐
+    "langchain-openai>=0.3.0",
+    "langchain-core>=0.3.30",
+]
+
+# 必须显式声明：app/ 与 tests/ 都带 __init__.py，扁平布局的自动发现会同时命中两者，
+# 导致 `pip install .` 报 "Multiple top-level packages discovered" —— Dockerfile 里的
+# `pip install .` 和本地 `pip install -e .` 都会失败。tests 不进运行镜像。
+[tool.setuptools]
+packages = ["app"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+ignore = []
+
+# B008 在 FastAPI 里是误报：`def f(x: X = Depends(get_x))` 是官方推荐的注入写法，
+# 换成 Annotated 也能过，但那会让 controller 的签名变长一倍。只对 api 层豁免，
+# 业务层里仍然不允许在默认值里做函数调用。
+[tool.ruff.lint.per-file-ignores]
+"app/api/**" = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
